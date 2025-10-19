@@ -234,7 +234,7 @@ sm.page("/Wordle", async (ui) => {
             {Line Chart}
               
             `;
-            ui.txt("stats", modalState.view ? `Here is your current win percentage ${ (modalState.gamesWon.length/modalState.gameCount * 100).toFixed(1)}%, out of ${modalState.gameCount-1} games`: "", {size: "l"})
+            ui.txt("stats", modalState.view ? `Here is your current win percentage ${ (modalState.gamesWon.length/(modalState.gameCount-1) * 100).toFixed(1)}%, out of ${modalState.gameCount-1} games`: "", {size: "l"})
             ui.txt("stats2", modalState.view? `Your current win streak is ${modalState.currStreak}`: "", {size: "l"})
             
             //Our charts
@@ -322,8 +322,8 @@ function saveStats(time, newEntry){
     fs.writeFileSync('games.csv', 'won,attempts\n', 'utf8');
   }
 
-  if (!fs.existsSync('times.csv')) {
-    fs.writeFileSync('times.csv', 'utf8');
+  if (!fs.existsSync('time.csv')) {
+    fs.writeFileSync('time.csv', 'utf8');
   }
 
   const newLIne =  `\n${newEntry.won},${newEntry.attempts}`
