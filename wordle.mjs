@@ -202,29 +202,12 @@ sm.page("/Wordle", async (ui) => {
 
             if (viewStats.didClick) {
               // Loading the stats, filtering it, and getting stats from the data we loaded
-              //STRETCH GOAL : CONVERT THIS TO ITS OWN FUNCTION
               const {games, times} = GetStats();
-              const successfulGames = games.filter(game => game.won);
-              const maxAttempts = Math.max(...successfulGames.map(g => g.attempts));
-              const currentStreak = (() => {
-              let streak = 0;
-              for (let i = games.length - 1; i >= 0; i--) {
-                if (games[i].won) streak++;
-                else break;
-              }
-              return streak;
-            })();
-
-              //Data for our histogram
-              const histogram = {};
-              for (let i = 1; i <= maxAttempts; i++) histogram[i] = 0;
-              successfulGames.forEach(g => histogram[g.attempts]++);
-              const labels = Object.keys(histogram);
-              const data = Object.values(histogram);
+              const {labels, data, successfulGames, currentStreak} = parseStats(games);
 
               //Updating the state
               ui.setState({gameLabels: labels, gameData: data, timeData: times, gamesWon: successfulGames, view: true, gameCount: games.length, currStreak: currentStreak});
-            }
+            };
              ui.md`
             {playAgain} ~ {:view-stats}
 
@@ -310,12 +293,12 @@ function GetStats(){
     const [W, A] = l.split(',').map(x => x.trim());
     return {
       won: W.toLowerCase() === "true",
-      attempts : A ? Number(A) :0;
+      attempts : A ? Number(A) :0
     }
   })
   return {games,times};
 
-}
+};
 
 function saveStats(time, newEntry){
   //inputs is the time it took, and the win:attempts ratio
@@ -333,4 +316,27 @@ function saveStats(time, newEntry){
 
   const newTime = `\n${time}`
   fs.appendFileSync("time.csv", newTime, "utf-8");
-}
+};
+
+
+function parseStats(gameData){
+  const successfulGames = gameData.filter(game => game.won);
+  const maxAttempts = Math.max(...successfulGames.map(g => g.attempts));
+  const currentStreak = (() => {
+  let streak = 0;
+  for (let i = gameData.length - 1; i >= 0; i--) {
+    if (gameData[i].won) streak++;
+    else break;
+  }
+  return streak;
+})();
+
+  //Data for our histogram
+  const histogram = {};
+  for (let i = 1; i <= maxAttempts; i++) histogram[i] = 0;
+  successfulGames.forEach(g => histogram[g.attempts]++);
+  const labels = Object.keys(histogram);
+  const data = Object.values(histogram);
+
+  return {labels, data, successfulGames, currentStreak}
+};
