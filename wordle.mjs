@@ -45,11 +45,11 @@ const WORDBANK = [
   "wrist","xenon","yield","zebra"
 ];
 
-var wordleWord = "Gross"
-const ALLOWEDGUESSES = 5
+var wordleWord = "Gross";
+const ALLOWEDGUESSES = 5;
 
 //Generating a word before the app starts
-GenerateNewWordle()
+GenerateNewWordle();
 
 
 //This creates the whole page you are seeing
@@ -70,7 +70,7 @@ sm.page("/Wordle", async (ui) => {
   ui.table("static", state.guesses, {
     size: "rows", 
     columns: {"*" : {search:false}},
-  })
+  });
 
   //Input Field
   const inputField = ui.string("req_string", {
@@ -94,12 +94,12 @@ sm.page("/Wordle", async (ui) => {
   const howBtn = ui.button("how-to-play", {
     label: "How to Play",
     size: "m"
-  })
+  });
 
   const playBtn = ui.button("play-again", {
     label:"Reset / Randomize",
     size: "m"
-  })
+  });
 
 
   //Actions if the buttons were clicked
@@ -113,7 +113,7 @@ sm.page("/Wordle", async (ui) => {
       Good Luck :D
       `;
     })
-  }
+  };
 
   if (playBtn.didClick){
     //Reseting the state variables
@@ -127,7 +127,7 @@ sm.page("/Wordle", async (ui) => {
     startTime: Date.now(),
     endTime: 0})
     GenerateNewWordle()
-  }
+  };
 
   //If button is clicked we update the state
   if (submitBtn.didClick && inputField.isReady){
@@ -136,7 +136,7 @@ sm.page("/Wordle", async (ui) => {
     const newGuessses = [...state.guesses,{Attempt: numberOfGuesses, Guess: feedback, Accuracy: `${accuracy*100}%`} ]
     const newMax = Math.max(state.highestAccuracy, accuracy)
     ui.setState({guesses: newGuessses, highestAccuracy: newMax})
-  }
+  };
 
     //This part handles when we reach 5 or more guesses so we cant go over 
     if (state.guesses.length == ALLOWEDGUESSES ){
@@ -148,7 +148,7 @@ sm.page("/Wordle", async (ui) => {
     } else if (state.highestAccuracy == 1){ //Handles if we get it in less than 5 guesses
         ui.setState({showModal: true, won: true, highestAccuracy: 0, buttonDisabled: true, endTime: Date.now()})
 
-    }
+    };
 
     // Our End Game Screen // Modal
     if (state.showModal == true){
@@ -166,7 +166,7 @@ sm.page("/Wordle", async (ui) => {
               view: false,
               gameCount: 0,
               currStreak: 0
-            }))
+            }));
 
 
 
@@ -176,11 +176,11 @@ sm.page("/Wordle", async (ui) => {
 
             const playAgain = ui.button("playAgain", {
               label : "Play Again", placeholder: "middle"
-            })
+            });
 
             const viewStats = ui.button("view-stats", {
               label : "View Stats", align: "center"
-            })
+            });
 
              
 
@@ -197,15 +197,15 @@ sm.page("/Wordle", async (ui) => {
                 startTime: Date.now(),
                 endTime: 0
               });
-              ui.close()
-            }
+              ui.close();
+            };
 
             if (viewStats.didClick) {
               // Loading the stats, filtering it, and getting stats from the data we loaded
               //STRETCH GOAL : CONVERT THIS TO ITS OWN FUNCTION
-              const {games, times} = GetStats()
-              const successfulGames = games.filter(game => game.won)
-              const maxAttempts = Math.max(...successfulGames.map(g => g.attempts))
+              const {games, times} = GetStats();
+              const successfulGames = games.filter(game => game.won);
+              const maxAttempts = Math.max(...successfulGames.map(g => g.attempts));
               const currentStreak = (() => {
               let streak = 0;
               for (let i = games.length - 1; i >= 0; i--) {
@@ -216,14 +216,14 @@ sm.page("/Wordle", async (ui) => {
             })();
 
               //Data for our histogram
-              const histogram = {}
+              const histogram = {};
               for (let i = 1; i <= maxAttempts; i++) histogram[i] = 0;
-              successfulGames.forEach(g => histogram[g.attempts]++)
-              const labels = Object.keys(histogram)
-              const data = Object.values(histogram)
+              successfulGames.forEach(g => histogram[g.attempts]++);
+              const labels = Object.keys(histogram);
+              const data = Object.values(histogram);
 
               //Updating the state
-              ui.setState({gameLabels: labels, gameData: data, timeData: times, gamesWon: successfulGames, view: true, gameCount: games.length, currStreak: currentStreak})
+              ui.setState({gameLabels: labels, gameData: data, timeData: times, gamesWon: successfulGames, view: true, gameCount: games.length, currStreak: currentStreak});
             }
              ui.md`
             {playAgain} ~ {:view-stats}
@@ -236,8 +236,8 @@ sm.page("/Wordle", async (ui) => {
             {Line Chart}
               
             `;
-            ui.txt("stats", modalState.view ? `Here is your current win percentage ${ (modalState.gamesWon.length/(modalState.gameCount-1) * 100).toFixed(1)}%, out of ${modalState.gameCount-1} games`: "", {size: "l"})
-            ui.txt("stats2", modalState.view? `Your current win streak is ${modalState.currStreak}`: "", {size: "l"})
+            ui.txt("stats", modalState.view ? `Here is your current win percentage ${ (modalState.gamesWon.length/(modalState.gameCount-1) * 100).toFixed(1)}%, out of ${modalState.gameCount-1} games`: "", {size: "l"});
+            ui.txt("stats2", modalState.view? `Your current win streak is ${modalState.currStreak}`: "", {size: "l"});
             
             //Our charts
             ui.barChart("Histogram",{
@@ -247,7 +247,7 @@ sm.page("/Wordle", async (ui) => {
                 labels: modalState.gameLabels.map(l =>  `Attempt ${l}`),
                 datasets: [{label: "Wins", data: modalState.gameData}]
               }
-            } )
+            } );
 
             ui.lineChart("Line Chart", {
               label: "How long it takes you",
@@ -256,12 +256,12 @@ sm.page("/Wordle", async (ui) => {
                 labels: modalState.timeData.map((_,i) => `Attempt ${i+1}`),
                 datasets: [{label: "Time Taken in Seconds", data: modalState.timeData}]
               }
-            })
+            });
 
-            })
+            });
           //So we can close the modal when we click the x button
           outer.setState({showModal: false})
-          }
+          };
 
 });
 
@@ -269,22 +269,22 @@ sm.page("/Wordle", async (ui) => {
 function Comparetimes(inputWord){
   // Takes in a guess, converts the guess and wordle word to an array
   // We iterate through each of the points and determine if theres a match, or if the letter is in the wordle word
-  const wordle = wordleWord.toUpperCase().split('')
-  const input = inputWord.toUpperCase().split('')
-  var feedbackString = ""
-  var accuracy = 0
+  const wordle = wordleWord.toUpperCase().split('');
+  const input = inputWord.toUpperCase().split('');
+  var feedbackString = "";
+  var accuracy = 0;
 
   // Here we can do a for loop and access both because they will both be the same length 
   for (let i = 0; i < wordle.length; i++){
     const index = input[i].charCodeAt(0) - 65;
     if (wordle[i] == input[i]) {
-      feedbackString += CORRECTLETTERS[index]
-      accuracy += 1
+      feedbackString += CORRECTLETTERS[index];
+      accuracy += 1;
     }
     else if (wordle.includes(input[i])){
-      feedbackString += CLOSELETTERS[index]
+      feedbackString += CLOSELETTERS[index];
     } else {
-      feedbackString += INCORRECTLETTERS[index]
+      feedbackString += INCORRECTLETTERS[index];
     }
   }
   return { feedback: feedbackString, accuracy: accuracy / 5 };
@@ -292,28 +292,28 @@ function Comparetimes(inputWord){
 
 
 function GenerateNewWordle(){
-    wordleWord = WORDBANK[Math.floor(Math.random() * WORDBANK.length)]
-    console.log(wordleWord)
+    wordleWord = WORDBANK[Math.floor(Math.random() * WORDBANK.length)];
+    console.log(wordleWord);
 }
 
 
 function GetStats(){
   //Opening the CSV we've created, and parsing it
-  const csvData = fs.readFileSync("time.csv", "utf-8")
-  const lines = csvData.trim().split('\n')
-  const times = lines.map(line => line.trim()) // This is an array of times  
+  const csvData = fs.readFileSync("time.csv", "utf-8");
+  const lines = csvData.trim().split('\n');
+  const times = lines.map(line => line.trim()); // This is an array of times  
 
-  const gamesData = fs.readFileSync("games.csv", "utf-8")
-  const line = gamesData.trim().split('\n')
+  const gamesData = fs.readFileSync("games.csv", "utf-8");
+  const line = gamesData.trim().split('\n');
   
   const games = line.slice(1).map(l => {
     const [W, A] = l.split(',').map(x => x.trim());
     return {
       won: W.toLowerCase() === "true",
-      attempts : A ? Number(A) :0
+      attempts : A ? Number(A) :0;
     }
   })
-  return {games,times}
+  return {games,times};
 
 }
 
@@ -329,8 +329,8 @@ function saveStats(time, newEntry){
   }
 
   const newLIne =  `\n${newEntry.won},${newEntry.attempts}`
-  fs.appendFileSync("games.csv", newLIne ,"utf-8")
+  fs.appendFileSync("games.csv", newLIne ,"utf-8");
 
   const newTime = `\n${time}`
-  fs.appendFileSync("time.csv", newTime, "utf-8")
+  fs.appendFileSync("time.csv", newTime, "utf-8");
 }
