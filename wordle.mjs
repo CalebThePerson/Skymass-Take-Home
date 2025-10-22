@@ -3,9 +3,8 @@ import fs from 'fs'
 
 const sm = new SkyMass({ key: process.env["SKYMASS_KEY"] });
 
-//Some variables we use throughout the code 
-var wordleWord = "Gross"
-const inCorrectLetters = [
+//Constants and Configurable Variables
+const INCORRECTLETTERS = [
   "A ❌", "B ❌", "C ❌", "D ❌", "E ❌",
   "F ❌", "G ❌", "H ❌", "I ❌", "J ❌",
   "K ❌", "L ❌", "M ❌", "N ❌", "O ❌",
@@ -14,7 +13,7 @@ const inCorrectLetters = [
   "Z ❌"
 ];
 
-const correctLetters = [
+const CORRECTLETTERS = [
   "A ✅", "B ✅", "C ✅", "D ✅", "E ✅",
   "F ✅", "G ✅", "H ✅", "I ✅", "J ✅",
   "K ✅", "L ✅", "M ✅", "N ✅", "O ✅",
@@ -23,7 +22,7 @@ const correctLetters = [
   "Z ✅"
 ];
 
-const closeLetters = [
+const CLOSELETTERS = [
   "A ⚠️", "B ⚠️", "C ⚠️", "D ⚠️", "E ⚠️",
   "F ⚠️", "G ⚠️", "H ⚠️", "I ⚠️", "J ⚠️",
   "K ⚠️", "L ⚠️", "M ⚠️", "N ⚠️", "O ⚠️",
@@ -32,7 +31,7 @@ const closeLetters = [
   "Z ⚠️"
 ];
 
-const wordBank = [
+const WORDBANK = [
   "apple","bread","crane","dance","eagle","flame","grape","heart","image","joker",
   "knife","lemon","mango","noble","ocean","pearl","queen","raven","snake","tiger",
   "umbra","vivid","waste","xenon","yield","zebra","align","brave","clear","dream",
@@ -45,6 +44,9 @@ const wordBank = [
   "metro","north","orbit","plant","quake","realm","score","table","unity","vapor",
   "wrist","xenon","yield","zebra"
 ];
+
+var wordleWord = "Gross"
+const ALLOWEDGUESSES = 5
 
 //Generating a word before the app starts
 GenerateNewWordle()
@@ -137,7 +139,7 @@ sm.page("/Wordle", async (ui) => {
   }
 
     //This part handles when we reach 5 or more guesses so we cant go over 
-    if (state.guesses.length == 5 ){
+    if (state.guesses.length == ALLOWEDGUESSES ){
 
       ui.setState({buttonDisabled:true, showModal: true,  endTime: Date.now()})
       if (state.highestAccuracy == 1){
@@ -276,13 +278,13 @@ function Comparetimes(inputWord){
   for (let i = 0; i < wordle.length; i++){
     const index = input[i].charCodeAt(0) - 65;
     if (wordle[i] == input[i]) {
-      feedbackString += correctLetters[index]
+      feedbackString += CORRECTLETTERS[index]
       accuracy += 1
     }
     else if (wordle.includes(input[i])){
-      feedbackString += closeLetters[index]
+      feedbackString += CLOSELETTERS[index]
     } else {
-      feedbackString += inCorrectLetters[index]
+      feedbackString += INCORRECTLETTERS[index]
     }
   }
   return { feedback: feedbackString, accuracy: accuracy / 5 };
@@ -290,7 +292,7 @@ function Comparetimes(inputWord){
 
 
 function GenerateNewWordle(){
-    wordleWord = wordBank[Math.floor(Math.random() * wordBank.length)]
+    wordleWord = WORDBANK[Math.floor(Math.random() * WORDBANK.length)]
     console.log(wordleWord)
 }
 
