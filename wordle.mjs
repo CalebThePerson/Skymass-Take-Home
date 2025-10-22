@@ -219,8 +219,9 @@ sm.page("/Wordle", async (ui) => {
             {Line Chart}
               
             `;
-            ui.txt("stats", modalState.view ? `Here is your current win percentage ${ (modalState.gamesWon.length/(modalState.gameCount-1) * 100).toFixed(1)}%, out of ${modalState.gameCount-1} games`: "", {size: "l"});
-            ui.txt("stats2", modalState.view? `Your current win streak is ${modalState.currStreak}`: "", {size: "l"});
+            const textFormatting = {size: "l"};
+            ui.txt("stats", modalState.view ? `Here is your current win percentage ${ (modalState.gamesWon.length/(modalState.gameCount-1) * 100).toFixed(1)}%, out of ${modalState.gameCount-1} games`: "", textFormatting);
+            ui.txt("stats2", modalState.view? `Your current win streak is ${modalState.currStreak}`: "",textFormatting );
             
             //Our charts
             ui.barChart("Histogram",{
@@ -276,7 +277,7 @@ function Comparetimes(inputWord){
 
 function GenerateNewWordle(){
     wordleWord = WORDBANK[Math.floor(Math.random() * WORDBANK.length)];
-    console.log(wordleWord);
+    console.log(wordleWord); // Only if you wanna cheat via the console lol
 }
 
 
@@ -338,5 +339,5 @@ function parseStats(gameData){
   const labels = Object.keys(histogram);
   const data = Object.values(histogram);
 
-  return {labels, data, successfulGames, currentStreak}
+  return {labels, data, successfulGames, currentStreak};
 };
